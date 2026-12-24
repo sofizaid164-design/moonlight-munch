@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonlight Munch</title>
+<style>
+body{margin:0;background:#101735;color:white;font-family:Arial;text-align:center}
+h1{color:#ffe477}
+canvas{width:95%;max-width:480px;background:linear-gradient(#111b46,#30204b);border:2px solid #829cff;border-radius:18px;touch-action:none}
+button{padding:13px 25px;border:0;border-radius:12px;background:#ffda70;font-weight:bold;font-size:17px}
+p{color:#ddd}
+</style>
+</head>
+<body>
+<h1>🌙 Moonlight Munch</h1>
+<p>⭐ Score: <span id="score">0</span> | ❤️ Lives: <span id="lives">3</span></p>
+<canvas id="c" width="480" height="600"></canvas>
+<p>Catch stars ⭐ and dodge meteors ☄️</p>
+<button onclick="start()">START GAME</button>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let score=0,lives=3,player=240,items=[],frame=0,playing=false,keys={};
+function start(){score=0;lives=3;player=240;items=[];frame=0;playing=true;loop()}
+onkeydown=e=>keys[e.key]=true;
+onkeyup=e=>keys[e.key]=false;
+function move(e){let r=c.getBoundingClientRect();player=(e.clientX-r.left)*480/r.width}
+c.onpointerdown=move;c.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')move(e)};
+function loop(){
+if(!playing)return;
+x.clearRect(0,0,480,600);
+x.fillStyle='#fff';for(let i=0;i<45;i++){x.globalAlpha=.4;x.fillRect((i*97)%480,(i*139+frame)%600,2,2)}x.globalAlpha=1;
+if(keys.ArrowLeft||keys.a)player-=6;
+if(keys.ArrowRight||keys.d)player+=6;
+player=Math.max(25,Math.min(455,player));
+if(++frame%40===0)items.push({x:25+Math.random()*430,y:-20,star:Math.random()<.7});
+for(let i=items.length-1;i>=0;i--){
+let o=items[i];o.y+=3+score*.02;
+x.font='30px Arial';x.textAlign='center';x.fillText(o.star?'⭐':'☄️',o.x,o.y);
+if(Math.abs(o.x-player)<30&&Math.abs(o.y-530)<30){
+if(o.star)score++;else lives--;
+items.splice(i,1);
+}else if(o.y>620)items.splice(i,1);
+}
+x.font='45px Arial';x.fillText('🌙',player,545);
+document.getElementById('score').textContent=score;
+document.getElementById('lives').textContent=lives;
+if(lives<=0){playing=false;x.fillStyle='white';x.font='bold 38px Arial';x.fillText('GAME OVER',240,300);return}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
